@@ -1,5 +1,5 @@
 import { CLASSIFIER_MODEL } from "./config.ts";
-import { client } from "./llm.ts";
+import { offrec as client } from "./llm.ts"; // offrec: the chat client; llm.ts keeps `client` on OpenAI for embeddings
 
 const LABELS = ["billing", "bug", "question", "other"] as const;
 
