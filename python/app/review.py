@@ -1,15 +1,20 @@
-import anthropic
+import os
+
+from openai import OpenAI
 
 from app.config import REVIEW_MODEL
 
-reviewer = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+reviewer = OpenAI(base_url="https://api.offrec.ai/v1", api_key=os.environ["OFFREC_API_KEY"])
 
 
 def review(answer: str) -> str:
-    message = reviewer.messages.create(
+    reply = reviewer.chat.completions.create(
         model=REVIEW_MODEL,
         max_tokens=200,
-        system="Say 'ok' if the answer is polite, otherwise say what to fix.",
-        messages=[{"role": "user", "content": answer}],
+        reasoning_effort="none",
+        messages=[
+            {"role": "system", "content": "Say 'ok' if the answer is polite, otherwise say what to fix."},
+            {"role": "user", "content": answer},
+        ],
     )
-    return message.content[0].text
+    return reply.choices[0].message.content or ""

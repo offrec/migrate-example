@@ -1,15 +1,21 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { REVIEW_MODEL } from "./config.ts";
 
-const reviewer = new Anthropic(); // reads ANTHROPIC_API_KEY
+const reviewer = new OpenAI({
+  baseURL: "https://api.offrec.ai/v1",
+  apiKey: process.env.OFFREC_API_KEY,
+});
 
 export async function review(answer: string): Promise<string> {
-  const message = await reviewer.messages.create({
+  const reply = await reviewer.chat.completions.create({
     model: REVIEW_MODEL,
     max_tokens: 200,
-    system: "Say 'ok' if the answer is polite, otherwise say what to fix.",
-    messages: [{ role: "user", content: answer }],
+    // "none" turns off thinking so the small budget isn't spent before the answer; cast because the installed openai types may not accept "none"
+    reasoning_effort: "none" as any,
+    messages: [
+      { role: "system", content: "Say 'ok' if the answer is polite, otherwise say what to fix." },
+      { role: "user", content: answer },
+    ],
   });
-  const block = message.content[0];
-  return block && block.type === "text" ? block.text : "";
+  return reply.choices[0].message.content ?? "";
 }
